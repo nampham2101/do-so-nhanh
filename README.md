@@ -27,7 +27,13 @@ do-so-nhanh/
 
 ## Tài liệu
 
-Chi tiết requirements, API contract, logic so vé, lịch quay tỉnh: **[REQUIREMENTS.md](./REQUIREMENTS.md)**
+| File | Nội dung |
+|------|----------|
+| [REQUIREMENTS.md](./REQUIREMENTS.md) | Business spec v1 |
+| [docs/BACKEND.md](./docs/BACKEND.md) | Backend implementation guide |
+| [docs/API.md](./docs/API.md) | API contract JSON |
+| [AGENTS.md](./AGENTS.md) | Hướng dẫn cho AI agent |
+| `.cursor/rules/` | Code conventions (Cursor) |
 
 ## Setup (sẽ bổ sung khi implement)
 

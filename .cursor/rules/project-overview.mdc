@@ -1,0 +1,27 @@
+---
+description: Project overview and doc hierarchy for do-so-nhanh
+alwaysApply: true
+---
+
+# Đổ Số Nhanh — Overview
+
+Monorepo: `web/` (Netlify static) + `supabase/` (Edge Functions + PostgreSQL).
+
+## Đọc trước khi code
+
+1. `REQUIREMENTS.md` — business spec
+2. `docs/BACKEND.md` hoặc `docs/API.md` tùy task
+3. `AGENTS.md` — workflow implement
+
+## Quy tắc chung
+
+- MVP: Miền Nam only, on-demand scrape, không cron
+- Timezone: `Asia/Ho_Chi_Minh`
+- Message user-facing: tiếng Việt
+- Minimize scope — không thêm feature ngoài REQUIREMENTS v1
+- Không commit secrets (`.env`, service role key)
+
+## Phạm vi sửa file
+
+- Task backend → chỉ `supabase/**`, `docs/API.md`, `scripts/`
+- Task frontend → chỉ `web/**`

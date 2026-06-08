@@ -2,29 +2,66 @@
 
 Backend: PostgreSQL + Edge Function `check-ticket`.
 
-## Trách nhiệm
+## Docs
 
-- Cache kết quả xổ số `(province, date)`
-- Scrape minhngoc.net on-demand
-- So vé khớp đuôi, trả trúng/trật + giải + tiền thưởng
+- [docs/BACKEND.md](../docs/BACKEND.md) — implementation guide
+- [docs/API.md](../docs/API.md) — API contract
+- [AGENTS.md](../AGENTS.md) — AI agent workflow
 
-## Cấu trúc (sẽ có sau khi implement)
+## Cấu trúc
 
 ```
 supabase/
 ├── config.toml
 ├── migrations/
-│   └── 001_initial.sql
+│   └── 20260608000000_initial.sql
 └── functions/
-    └── check-ticket/
-        └── index.ts
+    ├── deno.json
+    ├── check-ticket/
+    │   └── index.ts
+    └── _shared/
+        ├── types.ts, prizes.ts, validator.ts, matcher.ts
+        ├── schedule.ts, db.ts, cors.ts
+        └── scraper/
+            ├── minhngoc.ts, parser.ts, parser.test.ts
+            └── __fixtures__/
 ```
 
-## Lệnh thường dùng
+## Setup local
 
 ```bash
-supabase start          # local dev
-supabase db push        # apply migrations
-supabase functions serve check-ticket
+# Cài Supabase CLI: https://supabase.com/docs/guides/cli
+supabase start
+supabase db reset
+
+cp supabase/.env.local.example supabase/.env.local
+# Điền SUPABASE_SERVICE_ROLE_KEY từ: supabase status
+
+supabase functions serve check-ticket --env-file supabase/.env.local
+```
+
+## Test
+
+```bash
+cd supabase/functions
+deno test _shared/ --allow-read
+
+# Smoke test API
+chmod +x ../../scripts/curl-check-ticket.sh
+../../scripts/curl-check-ticket.sh
+```
+
+## Deploy
+
+```bash
+supabase link --project-ref <your-ref>
+supabase db push
+supabase secrets set ALLOWED_ORIGINS=https://your-app.netlify.app
 supabase functions deploy check-ticket
 ```
+
+## TODO implement
+
+- [ ] `scraper/parser.ts` — parse HTML minhngoc (dùng fixtures)
+- [ ] `scraper/minhngoc.ts` — resolve URL theo ngày cụ thể
+- [ ] Rate limit (optional)

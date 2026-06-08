@@ -10,10 +10,12 @@ build/
 .env
 .env.*
 !.env.example
+!supabase/.env.local.example
 
 # Supabase
 supabase/.branches
 supabase/.temp
+supabase/.env.local
 
 # OS
 .DS_Store

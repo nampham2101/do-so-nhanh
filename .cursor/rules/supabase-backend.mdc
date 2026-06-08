@@ -1,0 +1,37 @@
+---
+description: Supabase backend conventions for lottery checker
+globs: supabase/**/*
+alwaysApply: false
+---
+
+# Supabase backend
+
+## Architecture
+
+- Edge Function `check-ticket/index.ts` — HTTP handler mỏng, delegate logic sang `_shared/`
+- Business logic trong `supabase/functions/_shared/`, không nhồi hết vào index.ts
+- DB cache key: `(province_slug, draw_date)`
+
+## Bắt buộc
+
+- Không expose full `prizes` jsonb trong API response
+- Chỉ `saveResult()` khi scrape **đủ giải** (không cache incomplete)
+- `date` từ client = ngày trên vé; quá khứ OK, tương lai → `invalid_date`
+- So vé: **suffix match** (dò như vé thật), xem `matcher.ts`
+- Scrape source: `minhngoc.net` only trong v1
+
+## DB access
+
+- Edge Function dùng `SUPABASE_SERVICE_ROLE_KEY` để đọc/ghi `lottery_results`
+- Không dùng anon key cho write
+
+## Module map
+
+| File | Role |
+|------|------|
+| `validator.ts` | Input validation |
+| `schedule.ts` | Lịch quay MN |
+| `matcher.ts` | Trúng/trật + giải cao nhất |
+| `prizes.ts` | Tiền thưởng config |
+| `scraper/parser.ts` | HTML → prizes |
+| `db.ts` | Cache layer |

@@ -1,0 +1,53 @@
+---
+description: Deno Edge Function style for check-ticket
+globs: supabase/functions/**/*
+alwaysApply: false
+---
+
+# Edge Functions (Deno)
+
+## Style
+
+- TypeScript strict; types trong `_shared/types.ts`
+- Single quotes, 2-space indent (khớp `deno.json`)
+- Named exports cho shared modules; default export không dùng
+- Handler trả `Response` JSON với `Content-Type: application/json`
+
+## Imports
+
+```typescript
+// ✅ Shared modules — relative từ function
+import { matchTicket } from '../_shared/matcher.ts';
+
+// ✅ External — esm.sh hoặc jsr
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+```
+
+## HTTP handler pattern
+
+```typescript
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return corsPreflightResponse();
+  if (req.method !== 'POST') return jsonResponse({ status: 'error', message: '...' }, 405);
+  // ...
+});
+```
+
+## Error handling
+
+- Validation fail → 400 + message tiếng Việt
+- Scrape fail → `{ status: 'error' }` HTTP 200 (hoặc 500 nếu unexpected)
+- Không swallow errors — log `console.error` với context, không log ticket trong production nếu sensitive
+
+## CORS
+
+- Handle `OPTIONS` preflight
+- `ALLOWED_ORIGINS` env hoặc hardcode Netlify + localhost cho v1
+
+## Tests
+
+```bash
+deno test supabase/functions/_shared/ --allow-read
+```
+
+Parser tests bắt buộc có fixture HTML trước khi merge parser logic.

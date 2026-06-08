@@ -1,0 +1,38 @@
+---
+description: SQL migration conventions for Supabase
+globs: supabase/migrations/**/*
+alwaysApply: false
+---
+
+# SQL migrations
+
+## Naming
+
+- File: `YYYYMMDDHHMMSS_description.sql`
+- Một migration = một logical change
+- Idempotent khi có thể (`IF NOT EXISTS`)
+
+## Schema conventions
+
+- Table names: `snake_case`, plural (`provinces`, `lottery_results`)
+- PK: `slug` cho provinces, `uuid` hoặc `bigserial` cho results
+- Timestamps: `timestamptz`, default `now()`
+- JSON: `jsonb` cho `prizes`
+
+## Seed data
+
+- 21 tỉnh Miền Nam trong migration hoặc `seed.sql`
+- `draw_schedule.day_of_week`: 0=Chủ nhật … 6=Thứ bảy (PostgreSQL DOW)
+- Slug khớp minhngoc: `tp-hcm`, `dong-nai`, …
+
+## RLS
+
+- `lottery_results`: không public read (service role only từ Edge Function)
+- `provinces`, `draw_schedule`: read-only public OK nếu cần; v1 có thể disable RLS + service role only
+
+## Sau khi thêm migration
+
+```bash
+supabase db reset   # local verify
+supabase db push    # remote
+```
